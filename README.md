@@ -48,9 +48,15 @@ must not be smoothed away.
 - It extends forward right up to the thumb buttons (stopping just short of the back button).
 - From the back of the mouse, the palm and thumb should wrap smoothly forward onto it.
 
-General smoothing blurs it, so it's modelled explicitly (`THUMB_PLATFORM`, see
-`apply_thumb_platform` in `fields.py`). Check it against the clay slices when changing anything
-near it.
+In the clay (Y slices, Y ≈ 4–34) the shelf top is flat at Z ≈ 61. Its outer face is
+near-vertical at x ≈ 20.5, about 6 mm out from the mouse's side. Toward the back it rounds down and
+inward. Above the shelf, the clay left the mouse's top crest bare.
+
+A smoothed thickness field can't produce a crisp ledge, so the shelf is an explicit solid
+(`THUMB_SHELF` slices, `thumb_shelf()` in `jacket.py`) unioned onto the shell. Above it, the
+jacket is cut away over the crest (`SHELF_CREST_*`, `above_shelf_cut()`) so the shelf top reads
+as a real ledge. Check it against vertical (constant-Y) slices of the clay when changing
+anything near it.
 
 ### Bottom edge
 

@@ -45,7 +45,6 @@ def region_polygon_xy():
 
 def in_region(V):
     poly = region_polygon_xy()
-    from matplotlib.path import Path as MPath
     inside = MPath(np.asarray(poly.exterior.coords)).contains_points(V[:, :2])
     return inside & (V[:, 2] >= ridge_z(V[:, 0], V[:, 1]))
 
@@ -123,46 +122,6 @@ def base_fields():
     return out
 
 
-def fit_thumb_platform():
-    """Plane x = c0 + c1*y + c2*z through the clay's flat thumb-rest face."""
-    scan = trimesh.load(SCAN_ALIGNED)
-    X, Nn = scan.vertices, scan.vertex_normals
-    poly = MPath(np.array(P.THUMB_PLATFORM))
-    m = is_clay(scan.visual.vertex_colors[:, :3]) & (X[:, 0] > 8) & (Nn[:, 0] > 0.5) & poly.contains_points(X[:, 1:3])
-    A = np.c_[np.ones(m.sum()), X[m, 1], X[m, 2]]
-    coef, *_ = np.linalg.lstsq(A, X[m, 0], rcond=None)
-    res = X[m, 0] - A @ coef
-    print(f"thumb platform: {m.sum()} clay points, plane fit residual std {res.std():.2f} mm")
-    return coef
-
-
-def apply_thumb_platform(V, N, t, region):
-    """Put the outer skin on the fitted thumb face inside THUMB_PLATFORM, blending out over PLATFORM_BLEND."""
-    c0, c1, c2 = fit_thumb_platform()
-    poly = MPath(np.array(P.THUMB_PLATFORM))
-    idx = np.where(region & (V[:, 0] > 8) & (N[:, 0] > 0.3))[0]
-    yz = V[idx, 1:3]
-    edge = LineString(P.THUMB_PLATFORM + [P.THUMB_PLATFORM[0]])
-    d = np.array([edge.distance(Point(p)) for p in yz])
-    w = np.where(poly.contains_points(yz), 1.0, np.clip(1 - d / P.PLATFORM_BLEND, 0, 1))
-    w = w * w * (3 - 2 * w)
-    # exact distance along the normal from the mouse surface to the plane
-    v, n = V[idx], N[idx]
-    denom = n[:, 0] - c1 * n[:, 1] - c2 * n[:, 2]
-    sdist = (c0 + c1 * v[:, 1] + c2 * v[:, 2] - v[:, 0]) / np.maximum(denom, 0.5)
-    # where the normal runs nearly parallel to the plane (around its rear corner) don't let it shoot out
-    t_plat = np.clip(np.minimum(sdist - P.CLEARANCE, t[idx] + 3.0), P.T_MIN, P.T_MAX)
-    inside = poly.contains_points(yz)
-    t = t.copy()
-    # inside: the plane; outside: only ever raise toward it (no groove along the platform's edge)
-    t[idx] = np.where(inside, t_plat, np.maximum(t[idx], (1 - w) * t[idx] + w * t_plat))
-    # round off the platform's edge a little
-    band = idx[d < P.PLATFORM_BLEND + 1.0]
-    num, den = smooth_on_surface(V, N, t, np.ones(len(V)), P.PLATFORM_EDGE_SIGMA, idx=band)
-    t[band] = num[band] / den[band]
-    return t
-
-
 def compute_fields():
     b = base_fields()
     V, F, N, t_ext, is_button = b["V"], b["F"], b["N"], b["t_ext"], b["is_button"]
@@ -202,7 +161,6 @@ def compute_fields():
     t = np.where(region, t, P.T_MIN)
     num, den = smooth_on_surface(V, N, t, np.ones(len(V)), 1.0, tree)
     t = num / den
-    t = apply_thumb_platform(V, N, t, region)
 
     d_btn = np.zeros(len(V))
     d_btn[is_button], _ = cKDTree(V[~is_button]).query(V[is_button])

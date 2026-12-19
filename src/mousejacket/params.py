@@ -42,12 +42,32 @@ FRONT_CURVE = [
     (60.0, 5.8),
 ]
 
-# Thumb rest: the clay has a well-defined, slightly cupped face behind the thumb buttons.
-# Inside this outline (y, z), seen from the thumb side, the outer skin is a plane fitted to
-# that face, blended into the rest over PLATFORM_BLEND.
-THUMB_PLATFORM = [(4.5, 41.0), (4.5, 60.0), (27.0, 60.5), (32.0, 56.0), (36.0, 46.0), (37.0, 41.0)]
-PLATFORM_BLEND = 5.0
-PLATFORM_EDGE_SIGMA = 1.5  # rounding of the platform's edges
+# Thumb shelf: behind the thumb buttons the clay forms a shelf for the thumb, with a flat,
+# horizontal top and a near-vertical outer face. Smoothing can't make that, so it's an explicit
+# solid (jacket.thumb_shelf) lofted through these slices, measured from the clay:
+#   (y, z of the shelf top, x of the outer face)
+THUMB_SHELF = [
+    (4.0, 60.4, 20.3),
+    (8.0, 60.9, 20.5),
+    (12.0, 61.2, 20.6),
+    (16.0, 61.2, 20.6),
+    (20.0, 60.9, 20.5),
+    (24.0, 60.6, 20.2),
+    (28.0, 59.3, 19.7),
+    (31.0, 58.2, 18.8),
+    (33.0, 56.0, 17.2),
+    (34.5, 53.5, 15.2),
+]
+SHELF_X_IN = 3.0        # inner x of the shelf slices (the part inside the mouse is cut away)
+SHELF_Z_BOTTOM = 44.0   # bottom of the shelf slices (below this the regular shell is outside it)
+SHELF_CORNER = 2.0      # radius of the shelf's outer top edge
+# Above the shelf the clay left the mouse's top crest bare; the jacket does too, so the shelf
+# top reads as a real ledge. Cut away everything above the shelf top for x > SHELF_CREST_X,
+# from the thumb-side front edge back to SHELF_CREST_Y[1], then ramp the cut up over
+# SHELF_CREST_RAMP (y) so the top skin slopes down onto the shelf instead of ending in a wall.
+SHELF_CREST_X = 10.0
+SHELF_CREST_Y = (4.6, 17.0)
+SHELF_CREST_RAMP = (8.0, 6.0)  # (length in y, rise in z)
 
 # Access hole over the small action button that sits under the overhang
 ACTION_HOLE_RADIUS = 6.0
