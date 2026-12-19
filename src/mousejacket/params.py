@@ -61,13 +61,16 @@ THUMB_SHELF = [
 SHELF_X_IN = 3.0        # inner x of the shelf slices (the part inside the mouse is cut away)
 SHELF_Z_BOTTOM = 44.0   # bottom of the shelf slices (below this the regular shell is outside it)
 SHELF_CORNER = 2.0      # radius of the shelf's outer top edge
-# Above the shelf the clay left the mouse's top crest bare; the jacket does too, so the shelf
-# top reads as a real ledge. Cut away everything above the shelf top for x > SHELF_CREST_X,
-# from the thumb-side front edge back to SHELF_CREST_Y[1], then ramp the cut up over
-# SHELF_CREST_RAMP (y) so the top skin slopes down onto the shelf instead of ending in a wall.
-SHELF_CREST_X = 10.0
-SHELF_CREST_Y = (4.6, 17.0)
-SHELF_CREST_RAMP = (8.0, 6.0)  # (length in y, rise in z)
+SHELF_SMOOTH = 1.5      # smoothing where the raised crest joins the rest of the shell
+SHELF_FILLET = 2.0      # fillet where the shelf meets the body (in each cross-section)
+
+# Top crest: raised above the clay so the thumb has something to push against
+CREST_T = 5.0           # thickness over the crest
+CREST_Z = (60.0, 64.0)  # ramps in between these heights
+CREST_Y = (-2.0, 28.0)  # over this y range (blended at the ends over CREST_Y_BLEND)
+CREST_Y_BLEND = 6.0
+CREST_X_MAX = 9.0       # the raise stays on the crest (x below this), off the shelf's shoulder
+CREST_NZ = (0.45, 0.8)  # surface normal z over which the raise fades in (top-facing only)
 
 # Access hole over the small action button that sits under the overhang
 ACTION_HOLE_RADIUS = 6.0
@@ -76,3 +79,4 @@ ACTION_HOLE_RADIUS = 6.0
 SECTION_Y_MIN = -36.0
 SECTION_STEP = 2.0
 SECTION_POINTS = 96
+OUTER_SECTION_POINTS = 160  # more points on the outer skin so the shelf's corners hold

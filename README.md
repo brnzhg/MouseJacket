@@ -50,13 +50,24 @@ must not be smoothed away.
 
 In the clay (Y slices, Y ≈ 4–34) the shelf top is flat at Z ≈ 61. Its outer face is
 near-vertical at x ≈ 20.5, about 6 mm out from the mouse's side. Toward the back it rounds down and
-inward. Above the shelf, the clay left the mouse's top crest bare.
+inward.
 
-A smoothed thickness field can't produce a crisp ledge, so the shelf is an explicit solid
-(`THUMB_SHELF` slices, `thumb_shelf()` in `jacket.py`) unioned onto the shell. Above it, the
-jacket is cut away over the crest (`SHELF_CREST_*`, `above_shelf_cut()`) so the shelf top reads
-as a real ledge. Check it against vertical (constant-Y) slices of the clay when changing
-anything near it.
+How it's built (`shelf.py`): offsetting the mouse along its normals can't make a horizontal
+ledge stick out from a vertical wall. So the shelf profile (`THUMB_SHELF`: flat top, vertical
+face, rounded edge) is merged into each constant-Y slice of the outer skin. The join gets a
+fillet (`SHELF_FILLET`), and the outer skin is lofted from those slices like everywhere else.
+That keeps the shelf part of one smooth outer surface. Don't add it as a separate solid: that
+left boolean seams and wrinkles. The wall just above the shelf is held to a thin, unsmoothed
+skin, otherwise it bulges out over the shelf top.
+
+Check it against vertical (constant-Y) slices of the clay when changing anything near it.
+
+### Top crest
+
+Above the thumb shelf the top of the mouse is raised (`CREST_*`, about 5 mm) to give the thumb
+something to push against. This doesn't need to match the clay, which left the crest bare.
+The raise applies only to upward-facing surface on the crest itself, so it doesn't spill over
+the shelf.
 
 ### Bottom edge
 

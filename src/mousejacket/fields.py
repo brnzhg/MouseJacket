@@ -26,7 +26,10 @@ from shapely.ops import unary_union
 from . import params as P
 from .align_scan import is_clay
 from .ridge import ridge_z
+from .shelf import add_shelf
 from .paths import BASE_FIELDS, FIELDS, LIFT_ENVELOPE, REF, SCAN_ALIGNED, SECTIONS
+
+WALL_W = None
 
 BUTTONS = {"left_click_button", "right_click_button", "scroll_wheel", "action_button",
            "forward_button", "back_button"}
@@ -122,6 +125,44 @@ def base_fields():
     return out
 
 
+def smoothstep(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def add_shelf_and_crest(V, N, t, region, tree):
+    """Fold the thumb shelf and the raised crest into the thickness field (one smooth outer skin)."""
+    # the steep wall above the shelf top stays a thin skin (field smoothing borrows the shelf's
+    # clay thickness there and would bulge it out over the shelf)
+    ys = np.array([r[0] for r in P.THUMB_SHELF]); zs = np.array([r[1] for r in P.THUMB_SHELF])
+    ztop = np.interp(V[:, 1], ys, zs)
+    wall = region & (V[:, 0] > 8) & (V[:, 1] > ys[0]) & (V[:, 1] < ys[-1]) & (V[:, 2] > ztop)
+    t = np.where(wall, P.T_MIN, t)
+    t0 = t.copy()
+    # weight for using the unsmoothed surface on that wall (keeps the skin tight over the crest corner)
+    global WALL_W
+    WALL_W = np.where(wall, smoothstep((V[:, 2] - ztop) / 2.0), 0.0)
+    # crest: raise the top of the mouse a bit
+    y0, y1 = P.CREST_Y
+    wy = smoothstep((V[:, 1] - (y0 - P.CREST_Y_BLEND)) / P.CREST_Y_BLEND) * \
+        smoothstep(((y1 + P.CREST_Y_BLEND) - V[:, 1]) / P.CREST_Y_BLEND)
+    wz = smoothstep((V[:, 2] - P.CREST_Z[0]) / (P.CREST_Z[1] - P.CREST_Z[0]))
+    # only on upward-facing surface: the steep thumb-side wall above the shelf stays thin
+    wz = wz * smoothstep((N[:, 2] - P.CREST_NZ[0]) / (P.CREST_NZ[1] - P.CREST_NZ[0]))
+    wz = wz * smoothstep((P.CREST_X_MAX - V[:, 0]) / 3.0)  # stay off the shoulder above the shelf
+    t = np.where(region, np.maximum(t, P.CREST_T * wy * wz), t)
+
+    # smooth the joins of the raised crest
+    changed = np.abs(t - t0) > 0.05
+    near = np.zeros(len(V), bool)
+    d, _ = cKDTree(V[changed]).query(V, distance_upper_bound=4 * P.SHELF_SMOOTH)
+    near = np.isfinite(d) & region
+    band = np.where(near)[0]
+    num, den = smooth_on_surface(V, N, t, np.ones(len(V)), P.SHELF_SMOOTH, tree, idx=band)
+    t[band] = num[band] / den[band]
+    return t
+
+
 def compute_fields():
     b = base_fields()
     V, F, N, t_ext, is_button = b["V"], b["F"], b["N"], b["t_ext"], b["is_button"]
@@ -161,6 +202,7 @@ def compute_fields():
     t = np.where(region, t, P.T_MIN)
     num, den = smooth_on_surface(V, N, t, np.ones(len(V)), 1.0, tree)
     t = num / den
+    t = add_shelf_and_crest(V, N, t, region, tree)
 
     d_btn = np.zeros(len(V))
     d_btn[is_button], _ = cKDTree(V[~is_button]).query(V[is_button])
@@ -176,6 +218,7 @@ def compute_fields():
     shrink = np.minimum(num / den, 0)
     Vs = Vs - N * shrink[:, None]
 
+    Vs = Vs + (V - Vs) * WALL_W[:, None]
     np.savez(FIELDS, **{**b, "Vs": Vs}, t=t, gap=gap, region=region)
     return V, Vs, F, N, t, gap
 
@@ -213,7 +256,7 @@ def resample(poly, n, smooth):
     return xz
 
 
-def sections(V, F, offset, smooth):
+def sections(V, F, offset, smooth, shelf=False, n=None):
     m = trimesh.Trimesh(V + offset, F, process=False)
     ymax = m.vertices[:, 1].max()
     ys = list(np.arange(P.SECTION_Y_MIN, ymax - 6, P.SECTION_STEP))
@@ -223,7 +266,9 @@ def sections(V, F, offset, smooth):
         poly = slice_loop(m, y)
         if poly is None or poly.area < 1.0:
             continue
-        xz = resample(poly, P.SECTION_POINTS, smooth)
+        if shelf:
+            poly = add_shelf(poly, y)
+        xz = resample(poly, n or P.SECTION_POINTS, smooth)
         out.append(np.c_[xz[:, 0], np.full(len(xz), y), xz[:, 1]])
     return np.array(out)
 
@@ -237,7 +282,8 @@ def main(recompute=True):
     inner = sections(V, F, N * (P.CLEARANCE + gap)[:, None], smooth=0)
     # thickness is measured from the mouse surface; over buttons it only has to clear the hover gap,
     # so the gap is not added on top (that made a step at the button seams)
-    outer = sections(Vs, F, N * (P.CLEARANCE + np.maximum(t, gap + P.T_MIN))[:, None], smooth=1.0)
+    outer = sections(Vs, F, N * (P.CLEARANCE + np.maximum(t, gap + P.T_MIN))[:, None], smooth=1.0,
+                     shelf=True, n=P.OUTER_SECTION_POINTS)
     np.savez(SECTIONS, inner=inner, outer=outer)
     print("inner", inner.shape, "outer", outer.shape, "t range", t.min(), t.max())
 

@@ -1,6 +1,7 @@
 """build123d model of the Lift jacket.
 
-jacket = ((outer_body ∪ thumb_shelf) ∩ coverage) − inner_body − action_button_hole
+jacket = (outer_body ∩ coverage) − inner_body − action_button_hole
+(the thumb shelf is part of outer_body: see shelf.py / fields.py)
 
 outer_body / inner_body are smooth lofts through the Y-sections from fields.py.
 coverage is the region behind FRONT_CURVE and above the base ridge (see params.py, ridge.py).
@@ -49,38 +50,6 @@ def below_ridge_solid():
     return extrude(surf, amount=60.0, dir=(0, 0, -1))
 
 
-def thumb_shelf():
-    """Solid for the thumb shelf: slices in XZ with a flat top and a vertical outer face."""
-    r = P.SHELF_CORNER
-    wires = []
-    for y, zt, xf in P.THUMB_SHELF:
-        x0, z0 = P.SHELF_X_IN, P.SHELF_Z_BOTTOM
-        c = 1 - np.sqrt(0.5)
-        edges = [
-            Edge.make_line((x0, y, z0), (xf, y, z0)),
-            Edge.make_line((xf, y, z0), (xf, y, zt - r)),
-            Edge.make_three_point_arc((xf, y, zt - r), (xf - r * c, y, zt - r * c), (xf - r, y, zt)),
-            Edge.make_line((xf - r, y, zt), (x0, y, zt)),
-            Edge.make_line((x0, y, zt), (x0, y, z0)),
-        ]
-        wires.append(Wire(edges))
-    return Solid.loft(wires)
-
-
-def above_shelf_cut():
-    """Region above the shelf top on the thumb side of the crest, left bare like the clay."""
-    y0, y1 = P.SHELF_CREST_Y
-    ramp_len, ramp_rise = P.SHELF_CREST_RAMP
-    ys, zs = np.array([r[0] for r in P.THUMB_SHELF]), np.array([r[1] for r in P.THUMB_SHELF])
-    x0, x1, ztop = P.SHELF_CREST_X, 60.0, 120.0
-    wires = []
-    for y in np.r_[np.linspace(y0, y1, 4), y1 + ramp_len * np.array([0.25, 0.5, 0.75, 1.0])]:
-        u = np.clip((y - y1) / ramp_len, 0, 1)
-        z = float(np.interp(y, ys, zs)) + 0.02 + ramp_rise * u * u
-        wires.append(Wire(Polyline((x0, y, z), (x1, y, z), (x1, y, ztop), (x0, y, ztop), close=True).edges()))
-    return Solid.loft(wires)
-
-
 def action_hole():
     z = np.load(FIELDS)
     names = list(z["names"])
@@ -98,7 +67,7 @@ def build():
     outer = loft_sections(s["outer"])
     inner = loft_sections(s["inner"])
     print(f"lofts {time.time() - t0:.1f}s valid={outer.is_valid}/{inner.is_valid}")
-    body = ((outer + thumb_shelf()) & coverage_solid()) - inner - action_hole() - above_shelf_cut()
+    body = (outer & coverage_solid()) - inner - action_hole()
     print(f"booleans {time.time() - t0:.1f}s valid={body.is_valid} volume={body.volume:.0f} mm3")
     return body, outer, inner
 
