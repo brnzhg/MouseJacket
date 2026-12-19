@@ -24,6 +24,7 @@ from shapely.ops import unary_union
 
 from . import params as P
 from .align_scan import is_clay
+from .ridge import ridge_z
 from .paths import BASE_FIELDS, FIELDS, LIFT_ENVELOPE, REF, SCAN_ALIGNED, SECTIONS
 
 BUTTONS = {"left_click_button", "right_click_button", "scroll_wheel", "action_button",
@@ -45,14 +46,16 @@ def in_region(V):
     poly = region_polygon_xy()
     from matplotlib.path import Path as MPath
     inside = MPath(np.asarray(poly.exterior.coords)).contains_points(V[:, :2])
-    return inside & (V[:, 2] >= P.Z_BOTTOM)
+    return inside & (V[:, 2] >= ridge_z(V[:, 0], V[:, 1]))
 
 
-def smooth_on_surface(V, N, values, weights, sigma, tree=None):
+def smooth_on_surface(V, N, values, weights, sigma, tree=None, idx=None):
+    """Normal-aware Gaussian smoothing on the surface (optionally only at vertices `idx`)."""
     tree = tree or cKDTree(V)
     num = np.zeros(len(V))
     den = np.zeros(len(V))
-    for i, js in enumerate(tree.query_ball_point(V, 3 * sigma)):
+    idx = np.arange(len(V)) if idx is None else idx
+    for i, js in zip(idx, tree.query_ball_point(V[idx], 3 * sigma)):
         js = np.asarray(js)
         k = np.exp(-np.sum((V[js] - V[i]) ** 2, 1) / (2 * sigma ** 2)) * np.clip(N[js] @ N[i], 0, 1) * weights[js]
         num[i] = k @ values[js]
@@ -133,26 +136,37 @@ def compute_fields():
     t_ext = t_ext.copy()
     t_ext[dst] = t_ext[src][i]
     num, den = smooth_on_surface(V, N, t_ext, region.astype(float), 2.5, tree)
-    t_ext = np.where(region, num / np.maximum(den, 1e-9), t_ext)
-    below = V[:, 2] < P.Z_BOTTOM
+    t_ext = np.where(dst, num / np.maximum(den, 1e-9), t_ext)  # only the carried-forward part
+    # Blend away the crease along the palm-side button seam (where clay meets carried-forward shell)
+    seam_btn = is_button & (V[:, 0] < P.THUMB_SIDE_X)
+    d_seam, _ = cKDTree(V[seam_btn]).query(V)
+    d_seam[seam_btn], _ = cKDTree(V[region & ~is_button]).query(V[seam_btn])
+    zone = np.where(region & (d_seam < P.SEAM_BLEND) & (V[:, 0] < P.THUMB_SIDE_X))[0]
+    num, den = smooth_on_surface(V, N, t_ext, region.astype(float), P.SEAM_SIGMA, tree, idx=zone)
+    w = np.clip(1 - d_seam[zone] / P.SEAM_BLEND, 0, 1)
+    w = w * w * (3 - 2 * w)
+    t_ext[zone] = (1 - w) * t_ext[zone] + w * num[zone] / np.maximum(den[zone], 1e-9)
+    below = V[:, 2] < ridge_z(V[:, 0], V[:, 1])
     ahead = ~region & ~below
     # Distance to the jacket edge, and a rounded (quarter-round) falloff over the last few mm.
     # The clay thickness is kept as-is; over the buttons it is carried forward (t_ext) so the
     # shell continues ~1 cm past the clay edge and only curls down toward the buttons at its lip.
     s = np.ones(len(V))
-    for mask, length in ((ahead, P.FRONT_ROUND), (below, P.BOTTOM_ROUND)):
+    front_len = np.where(V[region, 0] > P.THUMB_SIDE_X, P.THUMB_ROUND, P.FRONT_ROUND)
+    for mask, length in ((ahead, front_len), (below, P.BOTTOM_ROUND)):
         d, _ = cKDTree(V[mask]).query(V[region])
         s[region] = np.minimum(s[region], np.clip(d / length, 0, 1))
-    taper = np.sqrt(1 - (1 - s) ** 2)
+    taper = np.sin(0.5 * np.pi * s)  # flat where it leaves the clay, curls down at the lip
     t = P.T_MIN + (np.clip(t_ext, P.T_MIN, P.T_MAX) - P.T_MIN) * taper
     t = np.where(region, t, P.T_MIN)
-    num, den = smooth_on_surface(V, N, t, np.ones(len(V)), 2.0, tree)
+    num, den = smooth_on_surface(V, N, t, np.ones(len(V)), 1.0, tree)
     t = num / den
 
     d_btn = np.zeros(len(V))
     d_btn[is_button], _ = cKDTree(V[~is_button]).query(V[is_button])
     x = np.clip(d_btn / P.BUTTON_GAP_RAMP, 0, 1)
-    gap = P.BUTTON_GAP * x * x * (3 - 2 * x)
+    # a little gap right at the button edge too (button corners stand slightly proud of the envelope)
+    gap = np.where(is_button, P.BUTTON_EDGE_GAP + (P.BUTTON_GAP - P.BUTTON_EDGE_GAP) * x * x * (3 - 2 * x), 0.0)
 
     # smoothing the base surface pulls it inward on sharp convex parts (the top ridge);
     # add the (smoothed) inward shift back along the normal so thickness stays as designed
@@ -221,7 +235,9 @@ def main(recompute=True):
         z = np.load(FIELDS)
         V, Vs, F, N, t, gap = z["V"], z["Vs"], z["F"], z["N"], z["t"], z["gap"]
     inner = sections(V, F, N * (P.CLEARANCE + gap)[:, None], smooth=0)
-    outer = sections(Vs, F, N * (P.CLEARANCE + gap + t)[:, None], smooth=2.5)
+    # thickness is measured from the mouse surface; over buttons it only has to clear the hover gap,
+    # so the gap is not added on top (that made a step at the button seams)
+    outer = sections(Vs, F, N * (P.CLEARANCE + np.maximum(t, gap + P.T_MIN))[:, None], smooth=1.0)
     np.savez(SECTIONS, inner=inner, outer=outer)
     print("inner", inner.shape, "outer", outer.shape, "t range", t.min(), t.max())
 

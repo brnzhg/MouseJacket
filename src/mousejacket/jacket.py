@@ -3,18 +3,19 @@
 jacket = (outer_body ∩ coverage) − inner_body − action_button_hole
 
 outer_body / inner_body are smooth lofts through the Y-sections from fields.py.
-coverage is the region behind FRONT_CURVE and above Z_BOTTOM (see params.py).
+coverage is the region behind FRONT_CURVE and above the base ridge (see params.py, ridge.py).
 """
 
 import time
 
 import numpy as np
 from build123d import (
-    Cylinder, Plane, Polyline, Solid, Spline, Vector, Wire, export_step, export_stl, extrude, make_face,
+    Cylinder, Face, Plane, Polyline, Solid, Spline, Vector, Wire, export_step, export_stl, extrude, make_face,
 )
 
 from . import params as P
 from .fields import front_curve_xy
+from .ridge import CENTER, ridge_z
 from .paths import FIELDS, OUT, SECTIONS
 
 
@@ -24,13 +25,28 @@ def loft_sections(secs):
 
 
 def coverage_solid():
+    """Everything behind FRONT_CURVE (seen from above) and above the base ridge."""
     c = front_curve_xy(60)
-    top = 200.0
-    spline = Spline(*[(x, y, P.Z_BOTTOM) for x, y in c])
-    closing = Polyline((c[-1, 0], c[-1, 1], P.Z_BOTTOM), (c[-1, 0], top, P.Z_BOTTOM),
-                       (c[0, 0], top, P.Z_BOTTOM), (c[0, 0], c[0, 1], P.Z_BOTTOM))
-    face = make_face([spline, closing])
-    return extrude(face, amount=120.0)
+    top, z0 = 200.0, -1.0
+    spline = Spline(*[(x, y, z0) for x, y in c])
+    closing = Polyline((c[-1, 0], c[-1, 1], z0), (c[-1, 0], top, z0),
+                       (c[0, 0], top, z0), (c[0, 0], c[0, 1], z0))
+    behind_front = extrude(make_face([spline, closing]), amount=120.0)
+    return behind_front - below_ridge_solid()
+
+
+def below_ridge_solid():
+    """Solid under a smooth height-field surface that runs just above the base ridge."""
+    xs, ys = np.linspace(-75, 75, 31), np.linspace(-90, 80, 35)
+    X, Y = np.meshgrid(xs, ys, indexing="ij")
+    Z = ridge_z(X, Y)
+    # ridge_z is defined by azimuth; blend to its mean near the center where azimuth is singular
+    r = np.hypot(X - CENTER[0], Y - CENTER[1])
+    w = np.clip(r / 25, 0, 1) ** 2
+    Z = Z.mean() + (Z - Z.mean()) * w
+    pts = [[(X[i, j], Y[i, j], Z[i, j]) for j in range(len(ys))] for i in range(len(xs))]
+    surf = Face.make_surface_from_array_of_points(pts)
+    return extrude(surf, amount=60.0, dir=(0, 0, -1))
 
 
 def action_hole():
