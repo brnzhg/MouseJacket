@@ -14,3 +14,52 @@ uv run python -m mousejacket.check    # clearance to the mouse and buttons
 Design settings are in `src/mousejacket/params.py`. `reference/` holds the Lift parts,
 taken from a public Onshape model (document `ad0e75829774099d0f26cc60`).
 Large files are stored with git LFS.
+
+## Design intent
+
+The clay scan is a **rough guide**, not a surface to copy. The goal is a mostly smooth,
+broad-strokes shell that is thicker where the clay is. Thickening very thin spots is fine.
+Accuracy to the scan matters only for the features below.
+
+### Overhang over the click buttons
+
+The clay stops where the click buttons begin, because clay can't float over a button. The
+jacket should **not** stop there, which would leave a sudden vertical face. It carries on
+about 1 cm forward over the buttons, keeping the clay's thickness at the clay edge. It then
+rounds down toward the buttons over that distance. It **hovers**: there is always a gap
+under it (`BUTTON_GAP`), so it never touches or presses a button. Its job is to support the
+fingers and round off the cliff.
+
+- Over the buttons the outer surface must not add the hover gap on top of the thickness.
+  Doing that made a step at the button seam. The seam behind the buttons should read as one
+  smooth surface (`SEAM_BLEND`, `SEAM_SIGMA`).
+- The small action button sits under the overhang, so the overhang has an access hole
+  over it (`ACTION_HOLE_RADIUS`).
+- Front edge of the overhang: `FRONT_CURVE` (palm side y ≈ −8). How it rounds: `FRONT_ROUND`.
+
+### Thumb platform
+
+Behind the back/forward buttons on the thumb side, the clay forms a **platform where the
+thumb rests**. It's the most important ergonomic feature, so it must be clearly defined and
+must not be smoothed away.
+
+- It protrudes well out from the mouse's side. Its top is close to a surface at right angles
+  to a vertical plane down the middle of the mouse: a shelf the thumb sits on, not a slope.
+- It extends forward right up to the thumb buttons (stopping just short of the back button).
+- From the back of the mouse, the palm and thumb should wrap smoothly forward onto it.
+
+General smoothing blurs it, so it's modelled explicitly (`THUMB_PLATFORM`, see
+`apply_thumb_platform` in `fields.py`). Check it against the clay slices when changing anything
+near it.
+
+### Bottom edge
+
+The Lift has a crease ring where its lower base section flares out. The jacket **stops at
+that ridge** (`RIDGE_OFFSET` above it, fitted in `ridge.py`). Below it doesn't help the
+ergonomics, and crossing it caused tearing artefacts.
+
+### Fit
+
+The inner surface sits `CLEARANCE` off the housing and is lifted over every button.
+The thumb-side edge stops short of the back button.
+`check` must report positive clearance everywhere after any change.

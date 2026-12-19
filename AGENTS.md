@@ -4,6 +4,6 @@
 - Pipeline: `align_scan` (rarely) → `fields` → `jacket` → `check`. The bottom edge follows the base crease ring (`ridge.py`, cached in `data/ridge.npy`). Run `check` after any geometry change; every clearance must stay > 0.
 - Frame: mm, Z up (desk at Z=0), −Y = front/buttons, +X = thumb side.
 - `data/base_fields.npz` caches slow, design-independent fields. Delete it when changing `SMOOTH_SIGMA`, `NORMAL_SIGMA`, `OUTER_BASE_SIGMA`, `T_MAX`, or the alignment.
-- Change design through `params.py` where possible.
+- Change design through `params.py` where possible. Read "Design intent" in README.md before changing geometry.
 - Binaries (stl/step/glb/ply/npz) go through git LFS (see `.gitattributes`).
 - Blender (MCP or `blender -b`) is handy for viewing. `scripts/make_envelope_blender.py` rebuilds `reference/lift_envelope.stl`.
