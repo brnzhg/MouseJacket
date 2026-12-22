@@ -6,9 +6,10 @@ It's modelled in build123d from a scan of the mouse with clay pressed on (`mouse
 **Print:** `out/jacket.stl` (CAD solid: `out/jacket.step`).
 
 ```sh
-uv run python -m mousejacket.fields   # scan -> thickness field -> cross-sections (data/)
+uv run python -m mousejacket.cavity   # inside: the Lift, offset for clearance (data/)
 uv run python -m mousejacket.jacket   # build123d solid -> out/
 uv run python -m mousejacket.check    # clearance to the mouse and buttons
+uv run python scripts/compare_clay.py # cross-sections: jacket vs clay vs mouse
 ```
 
 Design settings are in `src/mousejacket/params.py`. `reference/` holds the Lift parts,
@@ -17,66 +18,48 @@ Large files are stored with git LFS.
 
 ## Design intent
 
-The clay scan is a **rough guide**, not a surface to copy. The goal is a mostly smooth,
-broad-strokes shell that is thicker where the clay is. Thickening very thin spots is fine.
-Accuracy to the scan matters only for the features below.
+**Simple, broad shapes.** The clay scan is a rough guide for size, not a surface to copy.
+Earlier versions offset the mouse by the scanned clay thickness; that kept the clay's lumps and
+blurred the features that matter. The outside is now two shapes, both in `body.py`:
+
+1. **Dome** (`BODY`): one smooth loft through a small table of hand-set points. The palm side
+   roughly follows the clay.
+2. **Scoop** (`SCOOP_*`, `PLATFORM_Z`): a straight cut along the mouse that makes the thumb
+   platform.
+
+Change the shape by editing those numbers. Don't add fields, smoothing passes or patches.
+
+### Thumb platform
+
+The most important ergonomic feature. It's a flat ledge behind the back/forward buttons that
+the thumb sits **on**, so it must stay clearly defined.
+
+- The top is flat and at right angles to a vertical plane down the middle of the mouse. The
+  outer edge has only a small rounding.
+- It sticks out about 13 mm from the mouse's side and reaches forward to just behind the back
+  button. The clay's ledge is narrower and higher (about 6 mm, Z 61). A rough Onshape prototype
+  (document `af03a1a2d160ef44d89cd92a`) is wider and lower (about 17 mm, Z 54). This sits
+  between them. Bigger or lower is fine.
+- **Nothing covers the mouse's crest above the platform.** The clay was worked away there. Any
+  material there fills the thumb's space and makes the platform disappear.
+- At the back, the dome drops below the scoop, so the platform runs out into the palm surface
+  by itself. That is the palm-to-thumb transition; it needs no separate blend.
 
 ### Overhang over the click buttons
 
 The clay stops where the click buttons begin, because clay can't float over a button. The
-jacket should **not** stop there, which would leave a sudden vertical face. It carries on
-about 1 cm forward over the buttons, keeping the clay's thickness at the clay edge. It then
-rounds down toward the buttons over that distance. It **hovers**: there is always a gap
-under it (`BUTTON_GAP`), so it never touches or presses a button. Its job is to support the
-fingers and round off the cliff.
-
-- Over the buttons the outer surface must not add the hover gap on top of the thickness.
-  Doing that made a step at the button seam. The seam behind the buttons should read as one
-  smooth surface (`SEAM_BLEND`, `SEAM_SIGMA`).
-- The small action button sits under the overhang, so the overhang has an access hole
-  over it (`ACTION_HOLE_RADIUS`).
-- Front edge of the overhang: `FRONT_CURVE` (palm side y ≈ −8). How it rounds: `FRONT_ROUND`.
-
-### Thumb platform
-
-Behind the back/forward buttons on the thumb side, the clay forms a **platform where the
-thumb rests**. It's the most important ergonomic feature, so it must be clearly defined and
-must not be smoothed away.
-
-- It protrudes well out from the mouse's side. Its top is close to a surface at right angles
-  to a vertical plane down the middle of the mouse: a shelf the thumb sits on, not a slope.
-- It extends forward right up to the thumb buttons (stopping just short of the back button).
-- From the back of the mouse, the palm and thumb should wrap smoothly forward onto it.
-
-In the clay (Y slices, Y ≈ 4–34) the shelf top is flat at Z ≈ 61. Its outer face is
-near-vertical at x ≈ 20.5, about 6 mm out from the mouse's side. Toward the back it rounds down and
-inward.
-
-How it's built (`shelf.py`): offsetting the mouse along its normals can't make a horizontal
-ledge stick out from a vertical wall. So the shelf profile (`THUMB_SHELF`: flat top, vertical
-face, rounded edge) is merged into each constant-Y slice of the outer skin. The join gets a
-fillet (`SHELF_FILLET`), and the outer skin is lofted from those slices like everywhere else.
-That keeps the shelf part of one smooth outer surface. Don't add it as a separate solid: that
-left boolean seams and wrinkles. The wall just above the shelf is held to a thin, unsmoothed
-skin, otherwise it bulges out over the shelf top.
-
-Check it against vertical (constant-Y) slices of the clay when changing anything near it.
-
-### Top crest
-
-Above the thumb shelf the top of the mouse is raised (`CREST_*`, about 5 mm) to give the thumb
-something to push against. This doesn't need to match the clay, which left the crest bare.
-The raise applies only to upward-facing surface on the crest itself, so it doesn't spill over
-the shelf.
+jacket carries on about 1 cm further (`PALM_FRONT_Y`) and curls down toward the buttons
+(`LIP_*`). It supports the fingers and avoids a sudden vertical face. It **hovers**: there is
+always a gap under it (`BUTTON_GAP`), so it never touches a button. The small action button sits
+under the overhang and has an access hole (`ACTION_HOLE_RADIUS`).
 
 ### Bottom edge
 
 The Lift has a crease ring where its lower base section flares out. The jacket **stops at
-that ridge** (`RIDGE_OFFSET` above it, fitted in `ridge.py`). Below it doesn't help the
-ergonomics, and crossing it caused tearing artefacts.
+that ridge** (`RIDGE_OFFSET` above it, fitted in `ridge.py`). Going below it doesn't help the
+ergonomics.
 
 ### Fit
 
-The inner surface sits `CLEARANCE` off the housing and is lifted over every button.
-The thumb-side edge stops short of the back button.
+The inside follows the Lift closely: `CLEARANCE` off the housing, lifted over every button.
 `check` must report positive clearance everywhere after any change.

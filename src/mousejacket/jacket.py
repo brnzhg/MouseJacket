@@ -1,39 +1,22 @@
 """build123d model of the Lift jacket.
 
-jacket = (outer_body ∩ coverage) − inner_body − action_button_hole
-(the thumb shelf is part of outer_body: see shelf.py / fields.py)
-
-outer_body / inner_body are smooth lofts through the Y-sections from fields.py.
-coverage is the region behind FRONT_CURVE and above the base ridge (see params.py, ridge.py).
+jacket = outer body (body.py) − below the base ridge − cavity (cavity.py) − action button hole
 """
 
 import time
 
 import numpy as np
-from build123d import (
-    Cylinder, Edge, Face, Plane, Polyline, Solid, Spline, Vector, Wire, export_step, export_stl, extrude, make_face,
-)
+from build123d import Cylinder, Face, Plane, Solid, Spline, Vector, Wire, export_step, export_stl, extrude
 
 from . import params as P
-from .fields import front_curve_xy
-from .ridge import CENTER, ridge_z
+from .body import outer_body
 from .paths import FIELDS, OUT, SECTIONS
+from .ridge import CENTER, ridge_z
 
 
-def loft_sections(secs):
-    wires = [Wire([Spline(*[tuple(p) for p in s], periodic=True)]) for s in secs]
-    return Solid.loft(wires)
-
-
-def coverage_solid():
-    """Everything behind FRONT_CURVE (seen from above) and above the base ridge."""
-    c = front_curve_xy(60)
-    top, z0 = 200.0, -1.0
-    spline = Spline(*[(x, y, z0) for x, y in c])
-    closing = Polyline((c[-1, 0], c[-1, 1], z0), (c[-1, 0], top, z0),
-                       (c[0, 0], top, z0), (c[0, 0], c[0, 1], z0))
-    behind_front = extrude(make_face([spline, closing]), amount=120.0)
-    return behind_front - below_ridge_solid()
+def cavity():
+    secs = np.load(SECTIONS)["inner"]
+    return Solid.loft([Wire([Spline(*[tuple(p) for p in s], periodic=True)]) for s in secs])
 
 
 def below_ridge_solid():
@@ -62,23 +45,21 @@ def action_hole():
 
 
 def build():
-    s = np.load(SECTIONS)
     t0 = time.time()
-    outer = loft_sections(s["outer"])
-    inner = loft_sections(s["inner"])
-    print(f"lofts {time.time() - t0:.1f}s valid={outer.is_valid}/{inner.is_valid}")
-    body = (outer & coverage_solid()) - inner - action_hole()
-    print(f"booleans {time.time() - t0:.1f}s valid={body.is_valid} volume={body.volume:.0f} mm3")
-    return body, outer, inner
+    outer = outer_body(below_ridge_solid())
+    print(f"outer {time.time() - t0:.1f}s valid={outer.is_valid} faces={len(outer.faces())}")
+    parts = (outer - cavity() - action_hole()).solids()
+    body = max(parts, key=lambda s: s.volume)
+    print(f"booleans {time.time() - t0:.1f}s valid={body.is_valid} "
+          f"pieces={[round(s.volume) for s in parts]}")
+    return body
 
 
 def main():
     OUT.mkdir(exist_ok=True)
-    body, outer, inner = build()
+    body = build()
     export_step(body, str(OUT / "jacket.step"))
     export_stl(body, str(OUT / "jacket.stl"), tolerance=0.02, angular_tolerance=0.1)
-    export_stl(outer, str(OUT / "debug_outer.stl"), tolerance=0.05)
-    export_stl(inner, str(OUT / "debug_inner.stl"), tolerance=0.05)
     print("wrote", OUT)
 
 

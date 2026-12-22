@@ -1,9 +1,9 @@
 # Agent notes
 
 - Python via uv (pinned 3.12; build123d's OCP kernel has no 3.14 wheels). Run modules with `uv run python -m mousejacket.<module>`.
-- Pipeline: `align_scan` (rarely) → `fields` → `jacket` → `check`. The bottom edge follows the base crease ring (`ridge.py`, cached in `data/ridge.npy`). Run `check` after any geometry change; every clearance must stay > 0.
+- Pipeline: `align_scan` (rarely; only for comparing to the clay) → `cavity` (inside, only when fit settings change, ~50 s) → `jacket` (outside from `body.py`, minus cavity) → `check`. The bottom edge follows the base crease ring (`ridge.py`, cached in `data/ridge.npy`). Run `check` after any geometry change; every clearance must stay > 0 and the mesh watertight.
 - Frame: mm, Z up (desk at Z=0), −Y = front/buttons, +X = thumb side.
-- `data/base_fields.npz` caches slow, design-independent fields. Delete it when changing `SMOOTH_SIGMA`, `NORMAL_SIGMA`, `OUTER_BASE_SIGMA`, `T_MAX`, or the alignment.
+- In `body.py`, do all trimming before rounding edges; the kernel fails the other way round. `jacket` prints a note or warning if a rounding was reduced or skipped.
 - Change design through `params.py` where possible. Read "Design intent" in README.md before changing geometry.
 - Binaries (stl/step/glb/ply/npz) go through git LFS (see `.gitattributes`).
 - Blender (MCP or `blender -b`) is handy for viewing. `scripts/make_envelope_blender.py` rebuilds `reference/lift_envelope.stl`.

@@ -11,6 +11,5 @@ LIFT_ENVELOPE = REF / "lift_envelope.stl"
 
 SCAN_ALIGNED = DATA / "scan_aligned.ply"
 SCAN_TO_LIFT = DATA / "scan_to_lift.npy"
-BASE_FIELDS = DATA / "base_fields.npz"
 FIELDS = DATA / "fields.npz"
 SECTIONS = DATA / "sections.npz"
