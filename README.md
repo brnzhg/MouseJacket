@@ -41,10 +41,10 @@ Change the shape by editing those numbers. Don't add fields, smoothing passes or
 The most important ergonomic feature. It's a flat ledge behind the back/forward buttons that
 the thumb sits **on**, so it must stay clearly defined.
 
-- **Seen from the thumb side, it curves down toward the palm** (`PLATFORM`). In use the thumb
-  slopes: the tip is up by the crest and the base rests low at the back. The platform starts
-  almost level behind the back button (Z 59) and steepens until it runs into the back of the
-  dome.
+- **Seen from the thumb side, its top follows the clay's curve** (`PLATFORM`): nearly level
+  (Z ≈ 60) for about 20 mm behind the back button, then it rolls over and down into the palm, so
+  the base of the thumb rests low. It must not slope near the buttons. The roll starts a little
+  earlier than in the clay and sits 2–3 mm lower.
 - Across the mouse it's level: at right angles to a vertical plane down the middle. The outer
   edge has only a small rounding at the front and a softer one at the back.
 - It sticks out about 13 mm from the mouse's side and reaches forward to just behind the back
@@ -72,4 +72,5 @@ ergonomics.
 ### Fit
 
 The inside follows the Lift closely: `CLEARANCE` off the housing, lifted over every button.
-`check` must report positive clearance everywhere after any change.
+`check` must end in PASS after any change: positive clearance everywhere, and a solid without
+holes in both the STEP and the STL.

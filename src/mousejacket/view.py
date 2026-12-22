@@ -41,7 +41,7 @@ def main():
 
     port = {"port": args.port} if args.port else {}
     show(jacket, mouse, names=["jacket", "mouse"], colors=["#e08a3c", None],
-         reset_camera=Camera.KEEP, **port)
+         reset_camera=Camera.KEEP, deviation=0.02, angular_tolerance=0.1, **port)
 
 
 if __name__ == "__main__":
