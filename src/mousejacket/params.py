@@ -30,15 +30,17 @@ LIP_START = 2.0
 PALM_FRONT_Y = -8.0
 LIP_THICKNESS = 3.0
 
-# --- Thumb platform: a straight scoop cut along y ---------------------------------------------
-PLATFORM_Z = 57.0       # height of the flat platform the thumb rests on
-SCOOP_RIM_X = 3.0       # x of the scoop's palm-side wall, at height SCOOP_RIM_Z
-SCOOP_RIM_Z = 70.0
-SCOOP_LEAN = 20.0       # degrees the wall leans back from vertical
-SCOOP_COVE = 8.0        # radius where the wall meets the platform
-SCOOP_FILLET = 3.0      # rounding of the scoop's whole outline (rim, back and platform edge)
+# --- Thumb platform: a scoop cut into the dome, running front to back --------------------------
+# Side profile of the platform (y, z), seen from the thumb side. The thumb slopes down from its
+# tip near the crest to its base, low at the back, so the platform starts gently and steepens.
+PLATFORM = [(-20, 63.5), (6, 59), (13, 56.8), (20, 53.3), (27, 48.3), (34, 41.5), (41, 33), (49, 21.5), (58, 7)]
+# The scoop's palm-side wall: y, then its x at z = 70 and at z = 40. Upright beside the crest,
+# leaning back towards the rear so the base of the thumb rolls over into the palm.
+SCOOP_WALL = [(-20, 3, 14), (5, 3, 14), (17, 2.5, 14), (27, -4, 13.5), (37, -14, 13), (60, -30, 12)]
+SCOOP_COVE = 8.0        # softness of the bend where the platform sweeps up into the wall
+SCOOP_ROUND = [(10, 3), (35, 7)]  # rounding radius of the scoop's outline: (y, radius), softer at the back
 THUMB_FRONT_Y = 5.8     # platform ends here, just behind the back button (its rear edge is y = 4.8)
-THUMB_CORNER = 4.0      # rounding of the platform's front outer corner
+THUMB_CORNER = 2.0      # rounding around the platform's front end
 
 # --- Edges ------------------------------------------------------------------------------------
 EDGE_ROUND = 1.5        # rounding of the overhang's front edge

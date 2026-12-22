@@ -28,8 +28,11 @@ blurred the features that matter. The outside is now two shapes, both in `body.p
 
 1. **Dome** (`BODY`): one smooth loft through a small table of hand-set points. The palm side
    roughly follows the clay.
-2. **Scoop** (`SCOOP_*`, `PLATFORM_Z`): a straight cut along the mouse that makes the thumb
-   platform.
+2. **Scoop** (`PLATFORM`, `SCOOP_WALL`): a smooth cut running front to back that makes the
+   thumb platform.
+
+Their meeting edge is rounded while the surface is computed (`SCOOP_ROUND`), so the outside is
+one continuous surface. A CAD fillet can't build that edge.
 
 Change the shape by editing those numbers. Don't add fields, smoothing passes or patches.
 
@@ -38,16 +41,19 @@ Change the shape by editing those numbers. Don't add fields, smoothing passes or
 The most important ergonomic feature. It's a flat ledge behind the back/forward buttons that
 the thumb sits **on**, so it must stay clearly defined.
 
-- The top is flat and at right angles to a vertical plane down the middle of the mouse. The
-  outer edge has only a small rounding.
+- **Seen from the thumb side, it curves down toward the palm** (`PLATFORM`). In use the thumb
+  slopes: the tip is up by the crest and the base rests low at the back. The platform starts
+  almost level behind the back button (Z 59) and steepens until it runs into the back of the
+  dome.
+- Across the mouse it's level: at right angles to a vertical plane down the middle. The outer
+  edge has only a small rounding at the front and a softer one at the back.
 - It sticks out about 13 mm from the mouse's side and reaches forward to just behind the back
-  button. The clay's ledge is narrower and higher (about 6 mm, Z 61). A rough Onshape prototype
-  (document `af03a1a2d160ef44d89cd92a`) is wider and lower (about 17 mm, Z 54). This sits
-  between them. Bigger or lower is fine.
+  button. The clay's ledge is narrower (about 6 mm). A rough Onshape prototype (document
+  `af03a1a2d160ef44d89cd92a`) is wider (about 17 mm). Bigger or lower is fine.
 - **Nothing covers the mouse's crest above the platform.** The clay was worked away there. Any
   material there fills the thumb's space and makes the platform disappear.
-- At the back, the dome drops below the scoop, so the platform runs out into the palm surface
-  by itself. That is the palm-to-thumb transition; it needs no separate blend.
+- Beside the crest the scoop's wall is upright. Toward the back it leans away (`SCOOP_WALL`), so
+  the base of the thumb rolls over into the palm without a ridge.
 
 ### Overhang over the click buttons
 

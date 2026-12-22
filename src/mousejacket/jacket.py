@@ -6,17 +6,16 @@ jacket = outer body (body.py) − below the base ridge − cavity (cavity.py) �
 import time
 
 import numpy as np
-from build123d import Cylinder, Face, Plane, Solid, Spline, Vector, Wire, export_step, export_stl, extrude
+from build123d import Cylinder, Face, Plane, Vector, export_step, export_stl, extrude
 
 from . import params as P
-from .body import outer_body
+from .body import checked, loft, outer_body
 from .paths import FIELDS, OUT, SECTIONS
 from .ridge import CENTER, ridge_z
 
 
 def cavity():
-    secs = np.load(SECTIONS)["inner"]
-    return Solid.loft([Wire([Spline(*[tuple(p) for p in s], periodic=True)]) for s in secs])
+    return loft(np.load(SECTIONS)["inner"])
 
 
 def below_ridge_solid():
@@ -49,7 +48,7 @@ def build():
     outer = outer_body(below_ridge_solid())
     print(f"outer {time.time() - t0:.1f}s valid={outer.is_valid} faces={len(outer.faces())}")
     parts = (outer - cavity() - action_hole()).solids()
-    body = max(parts, key=lambda s: s.volume)
+    body = checked(max(parts, key=lambda s: s.volume), "cavity cut")
     print(f"booleans {time.time() - t0:.1f}s valid={body.is_valid} "
           f"pieces={[round(s.volume) for s in parts]}")
     return body
