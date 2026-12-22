@@ -12,6 +12,10 @@ uv run python -m mousejacket.check    # clearance to the mouse and buttons
 uv run python scripts/compare_clay.py # cross-sections: jacket vs clay vs mouse
 ```
 
+**View:** open OCP CAD Viewer in VS Code, then run `uv run python -m mousejacket.view`. It shows
+the last built jacket on the mouse. Add `--build` to preview the current `params.py` without
+saving to `out/`.
+
 Design settings are in `src/mousejacket/params.py`. `reference/` holds the Lift parts,
 taken from a public Onshape model (document `ad0e75829774099d0f26cc60`).
 Large files are stored with git LFS.
