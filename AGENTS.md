@@ -8,3 +8,4 @@
 - Change design through `params.py` where possible. Read "Design intent" in README.md before changing geometry.
 - Binaries (stl/step/glb/ply/npz) go through git LFS (see `.gitattributes`).
 - Blender (MCP or `blender -b`) is handy for viewing. `scripts/make_envelope_blender.py` rebuilds `reference/lift_envelope.stl`.
+- Printing: `scripts/print_jacket.py` slices (`slicer/pla-jacket.toml`) and prints on the P1S through `../ShoulderRestWorkbench`; its docstring has the commands. Follow that repo's AGENTS.md "Printing" rules: look at a camera snapshot first and print only on an empty plate, then watch the print. The jacket prints standing on its back so the inside needs no support.
