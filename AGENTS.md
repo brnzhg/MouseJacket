@@ -8,4 +8,4 @@
 - Change design through `params.py` where possible. Read "Design intent" in README.md before changing geometry.
 - Binaries (stl/step/glb/ply/npz) go through git LFS (see `.gitattributes`).
 - Blender (MCP or `blender -b`) is handy for viewing. `scripts/make_envelope_blender.py` rebuilds `reference/lift_envelope.stl`.
-- Printing: `scripts/print_jacket.py` slices (`slicer/pla-jacket.toml`) and prints on the P1S through `../ShoulderRestWorkbench`; its docstring has the commands. Follow that repo's AGENTS.md "Printing" rules: look at a camera snapshot first and print only on an empty plate, then watch the print. The jacket prints standing on its back so the inside needs no support.
+- Printing uses the [p1s](https://github.com/brnzhg/p1s) command: `p1s slice out/jacket.stl --profile slicer/pla-jacket.toml --name mouse-jacket -o out/slice`, then `p1s print out/slice/mouse-jacket.gcode.3mf --spool A2`. Check a `p1s snapshot` for an empty plate first, and watch the print. Print it sitting as on the desk: standing on its back it fell over at layer 300. Prefer a print that succeeds over saving filament.
