@@ -3,6 +3,8 @@
 A 3D-printable jacket for the Logitech Lift. It thickens the palm and thumb areas to fit my hand.
 It's modelled in build123d from a scan of the mouse with clay pressed on (`mouse_scan.glb`).
 
+![The jacket (white) on the mouse, seen from the finger side and the thumb side](docs/jacket.png)
+
 **Print:** `out/jacket.stl` (CAD solid: `out/jacket.step`).
 
 ```sh
@@ -15,6 +17,7 @@ uv run python scripts/compare_clay.py # cross-sections: jacket vs clay vs mouse
 **View:** open OCP CAD Viewer in VS Code, then run `uv run python -m mousejacket.view`. It shows
 the last built jacket on the mouse. Add `--build` to preview the current `params.py` without
 saving to `out/`.
+To redo the picture above, run `blender -b --python scripts/render_readme.py`.
 
 Design settings are in `src/mousejacket/params.py`. `reference/lift.stl` is the
 bare mouse: a scan from my Onshape prototype (document `af03a1a2d160ef44d89cd92a`), whose jacket
