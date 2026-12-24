@@ -1,14 +1,13 @@
-"""Sanity checks on out/jacket.step and out/jacket.stl, and on their fit against the Lift CAD parts.
+"""Sanity checks on out/jacket.step and out/jacket.stl, and on their fit on the mouse.
 
 The STEP solid is read back and meshed the way viewers and slicers do, coarse and fine: a solid can
 export a closed STL and still lose whole faces elsewhere.
 
-Clearance is the exact signed distance from jacket surface samples to the watertight Lift
-envelope and to each button (negative = interference).
+Clearance is the exact signed distance from jacket surface samples to the scanned mouse
+(negative = interference).
 """
 
 import copy
-import glob
 import sys
 
 import numpy as np
@@ -16,7 +15,9 @@ import trimesh
 from build123d import import_step
 from scipy.spatial import cKDTree
 
-from .paths import LIFT_ENVELOPE, OUT, REF
+from . import params as P
+from .cavity import past_seam
+from .paths import LIFT, OUT
 
 
 def clearance(mesh, pts, reach=4.0):
@@ -59,18 +60,13 @@ def main():
           f"bbox={np.round(j.extents, 1)} mm")
     pts, _ = trimesh.sample.sample_surface(j, 60000, seed=0)
 
-    c = clearance(trimesh.load(LIFT_ENVELOPE), pts)
-    ok &= c.min() > 0
-    print(f"mouse envelope: min clearance {c.min():.2f} mm, p1 {np.percentile(c, 1):.2f}, "
-          f"median of contact zone {np.median(c):.2f}")
-    for f in sorted(glob.glob(str(REF / "lift_*.stl"))):
-        name = f.split("lift_")[-1][:-4]
-        if not ("button" in name or name == "scroll_wheel"):
-            continue
-        c = clearance(trimesh.load(f), pts)
-        if c is not None:
-            ok &= c.min() > 0
-            print(f"  {name:20s} min clearance {c.min():.2f} mm")
+    lift = trimesh.load(LIFT)
+    over = past_seam(pts) > P.BUTTON_GAP_RAMP
+    for what, q, least in (("housing", pts[~over], 0.6 * P.CLEARANCE),
+                           ("click buttons", pts[over], 0.6 * (P.CLEARANCE + P.BUTTON_GAP))):
+        c = clearance(lift, q)
+        ok &= c.min() > least
+        print(f"gap to {what:13s} min {c.min():.2f} mm (needs {least:.2f}), p1 {np.percentile(c, 1):.2f}")
     print("PASS" if ok else "FAIL")
     sys.exit(not ok)
 

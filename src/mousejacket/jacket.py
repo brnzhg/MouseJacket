@@ -1,16 +1,17 @@
 """build123d model of the Lift jacket.
 
-jacket = outer body (body.py) − below the base ridge − cavity (cavity.py) − action button hole
+jacket = outer body (body.py) − below the base ridge − cavity (cavity.py) − notch for the round button
 """
 
 import time
 
 import numpy as np
-from build123d import Cylinder, Face, Plane, Vector, export_step, export_stl, extrude
+import trimesh
+from build123d import Box, Cylinder, Face, Plane, Pos, Vector, export_step, export_stl, extrude
 
 from . import params as P
 from .body import checked, loft, outer_body
-from .paths import FIELDS, OUT, SECTIONS
+from .paths import LIFT, OUT, SECTIONS
 from .ridge import CENTER, ridge_z
 
 
@@ -32,22 +33,22 @@ def below_ridge_solid():
     return extrude(surf, amount=60.0, dir=(0, 0, -1))
 
 
-def action_hole():
-    z = np.load(FIELDS)
-    names = list(z["names"])
-    m = z["lab"] == names.index("action_button")
-    V, N = z["V"][m], z["N"][m]
-    c = V.mean(0)
-    n = N.mean(0); n /= np.linalg.norm(n)
-    plane = Plane(origin=Vector(*(c - 5 * n)), z_dir=Vector(*n))
-    return plane * Cylinder(P.ACTION_HOLE_RADIUS, 40, align=None)
+def action_notch():
+    """Room for the round button: a hole square to the mouse's surface, open to the front."""
+    lift = trimesh.load(LIFT)
+    c = np.array(P.ACTION_BUTTON)
+    n = lift.vertex_normals[np.linalg.norm(lift.vertices - c, axis=1) < 8].mean(0)
+    r = P.ACTION_HOLE_RADIUS
+    plane = Plane(origin=Vector(*c), x_dir=Vector(*np.cross(n, [0, 1, 0])), z_dir=Vector(*n))
+    forward = 1 if plane.y_dir.Y < 0 else -1
+    return plane * (Cylinder(r, 40) + Pos(0, forward * 15, 0) * Box(2 * r, 30, 40))
 
 
 def build():
     t0 = time.time()
     outer = outer_body(below_ridge_solid())
     print(f"outer {time.time() - t0:.1f}s valid={outer.is_valid} faces={len(outer.faces())}")
-    parts = (outer - cavity() - action_hole()).solids()
+    parts = (outer - cavity() - action_notch()).solids()
     body = checked(max(parts, key=lambda s: s.volume), "cavity cut")
     print(f"booleans {time.time() - t0:.1f}s valid={body.is_valid} "
           f"pieces={[round(s.volume) for s in parts]}")

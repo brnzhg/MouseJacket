@@ -14,7 +14,7 @@ from shapely.geometry import LineString
 
 from . import params as P
 from .cavity import slice_loop
-from .paths import LIFT_ENVELOPE
+from .paths import LIFT
 
 SECTION_CENTER = (3.0, 25.0)  # (x, z) inside every section; sections are described around it
 
@@ -51,7 +51,7 @@ def dome_sections(n_body=60, n_lip=16, m=360):
     body = q[:, :, [0, 2, 1]]
 
     # front lip: quarter-ellipse from the full body down to LIP_THICKNESS over the mouse
-    env = trimesh.load(LIFT_ENVELOPE)
+    env = trimesh.load(LIFT)
     c = np.array(SECTION_CENTER)
     y_end = P.PALM_FRONT_Y - 0.3  # a little past the cut
     first = body[0]

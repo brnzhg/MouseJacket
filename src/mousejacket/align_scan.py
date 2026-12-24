@@ -1,10 +1,10 @@
-"""Align the clay scan (arbitrary photogrammetry units) to the Lift CAD frame (mm).
+"""Align the clay scan (arbitrary photogrammetry units) to the Lift frame (mm).
 
 Steps:
   1. RANSAC-fit the table plane in the scan.
   2. Keep the connected cluster of points above the table (the mouse + clay).
   3. Fit a similarity transform (scale, yaw, small tilt, translation) that puts
-     the *black* (clay-free) scan points onto the Lift CAD surface.
+     the *black* (clay-free) scan points onto the bare Lift.
 
 Writes data/scan_to_lift.npy (4x4, scan glTF world -> Lift mm) and
 data/scan_aligned.ply (scan mesh, vertex colours, in Lift mm).
@@ -20,7 +20,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as R
 
-from .paths import DATA, LIFT_ALL, SCAN, SCAN_ALIGNED, SCAN_TO_LIFT
+from .paths import DATA, LIFT, SCAN, SCAN_ALIGNED, SCAN_TO_LIFT
 
 
 def is_clay(rgb):
@@ -73,7 +73,7 @@ def main():
     off = np.r_[X[:, :2].mean(0), 0]
     S = X[is_black(C) & (X[:, 2] > 0.008)] - off
 
-    lift = trimesh.load(LIFT_ALL)
+    lift = trimesh.load(LIFT)
     P, _ = trimesh.sample.sample_surface(lift, 80000, seed=0)
     P = P[P[:, 2] > 2]
     T = cKDTree(P)
@@ -83,6 +83,8 @@ def main():
         return (Y / s) @ R.from_euler("zyx", [yaw, ry, rx]).as_matrix().T + [tx, ty, tz]
 
     def cost(p, Y, cap):
+        if not 0.0020 < p[0] < 0.0031:  # otherwise shrinking everything onto one point "fits"
+            return cap ** 2
         d, _ = T.query(xf(p, Y))
         return np.mean(np.minimum(d, cap) ** 2)
 

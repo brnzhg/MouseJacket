@@ -16,8 +16,10 @@ uv run python scripts/compare_clay.py # cross-sections: jacket vs clay vs mouse
 the last built jacket on the mouse. Add `--build` to preview the current `params.py` without
 saving to `out/`.
 
-Design settings are in `src/mousejacket/params.py`. `reference/` holds the Lift parts,
-taken from a public Onshape model (document `ad0e75829774099d0f26cc60`).
+Design settings are in `src/mousejacket/params.py`. `reference/lift.stl` is the
+bare mouse: a scan from my Onshape prototype (document `af03a1a2d160ef44d89cd92a`), whose jacket
+fits the real mouse. It's remeshed evenly and moved into this project's frame, which leans about
+3° from the desk, so the mouse's flat base isn't exactly level in it.
 Large files are stored with git LFS.
 
 ## Design intent
@@ -48,8 +50,8 @@ the thumb sits **on**, so it must stay clearly defined.
 - Across the mouse it's level: at right angles to a vertical plane down the middle. The outer
   edge has only a small rounding at the front and a softer one at the back.
 - It sticks out about 13 mm from the mouse's side and reaches forward to just behind the back
-  button. The clay's ledge is narrower (about 6 mm). A rough Onshape prototype (document
-  `af03a1a2d160ef44d89cd92a`) is wider (about 17 mm). Bigger or lower is fine.
+  button. The clay's ledge is narrower (about 6 mm). The Onshape prototype is
+  wider (about 17 mm). Bigger or lower is fine.
 - **Nothing covers the mouse's crest above the platform.** The clay was worked away there. Any
   material there fills the thumb's space and makes the platform disappear.
 - Beside the crest the scoop's wall is upright. Toward the back it leans away (`SCOOP_WALL`), so
@@ -60,8 +62,8 @@ the thumb sits **on**, so it must stay clearly defined.
 The clay stops where the click buttons begin, because clay can't float over a button. The
 jacket carries on about 1 cm further (`PALM_FRONT_Y`) and curls down toward the buttons
 (`LIP_*`). It supports the fingers and avoids a sudden vertical face. It **hovers**: there is
-always a gap under it (`BUTTON_GAP`), so it never touches a button. The small action button sits
-under the overhang and has an access hole (`ACTION_HOLE_RADIUS`).
+always a gap under it (`BUTTON_GAP`), so it never touches a button. The small round button behind the
+wheel sits in a notch in the overhang's front edge (`ACTION_HOLE_RADIUS`).
 
 ### Bottom edge
 
@@ -71,6 +73,11 @@ ergonomics.
 
 ### Fit
 
-The inside follows the Lift closely: `CLEARANCE` off the housing, lifted over every button.
-`check` must end in PASS after any change: positive clearance everywhere, and a solid without
+The inside follows the Lift closely: `CLEARANCE` off the housing, more over the click buttons.
+The clearance is 1 mm, the same as in the prototype that fits. The first full print was too small:
+it used a CAD model of the Lift that was up to 1.5 mm too slim and had the click buttons' rear edge
+8 mm too far back, so the overhang ended right where the buttons start. Measure the mouse only on
+`reference/lift.stl`.
+
+`check` must end in PASS after any change: at least 60% of the intended gap everywhere, and a solid without
 holes in both the STEP and the STL.

@@ -1,7 +1,7 @@
 """Constant-y cross-sections: jacket (blue), clay scan (red), mouse (gray) -> out/compare_clay.png"""
 import numpy as np, trimesh
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-env=trimesh.load('reference/lift_envelope.stl'); sc=trimesh.load('data/scan_aligned.ply'); j=trimesh.load('out/jacket.stl')
+env=trimesh.load('reference/lift.stl'); sc=trimesh.load('data/scan_aligned.ply'); j=trimesh.load('out/jacket.stl')
 ys=[-7,-3,8,14,17,19,21,24,28,32,36,42]
 fig,axs=plt.subplots(3,4,figsize=(30,24))
 for a,y in zip(axs.flat,ys):

@@ -1,14 +1,19 @@
-"""Design parameters for the jacket (all mm, Lift CAD frame: Z up, -Y front, +X thumb side)."""
+"""Design parameters for the jacket (all mm, Lift frame: Z up, -Y front, +X thumb side)."""
 
 # --- Fit to the mouse (cavity.py) -------------------------------------------------------------
-CLEARANCE = 0.45        # gap between jacket inner surface and the mouse housing
+CLEARANCE = 1.0         # gap to the mouse housing; the hand-made prototype that fits has 1.0
 BUTTON_GAP = 1.50       # extra gap where the jacket hovers over a button
 BUTTON_EDGE_GAP = 0.5   # extra gap already at the button's edge
-BUTTON_GAP_RAMP = 2.0   # distance into a button over which the gap ramps in
+BUTTON_GAP_RAMP = 5.0   # distance into a button over which the gap ramps in
 NORMAL_SIGMA = 4.0      # smoothing of the surface normals used for offsetting
 SECTION_Y_MIN = -36.0   # cavity loft sampling
 SECTION_STEP = 2.0
 SECTION_POINTS = 96
+
+# --- Where the buttons are, measured on reference/lift.stl --------------------------------------
+CLICK_SEAM = [(21.0, -8.5), (61.0, -9.8)]   # rear edge of the click buttons: (z, y)
+ACTION_BUTTON = (-12.6, -16.2, 44.5)        # center of the small round button
+BACK_BUTTON_END_Y = -0.3                    # rear edge of the back button
 
 # --- Outer body (body.py): one broad dome -----------------------------------------------------
 # Cross-sections (constant y) through the same named points, front to back. The surface is a
@@ -16,19 +21,19 @@ SECTION_POINTS = 96
 # upright face that flares out to the mouse's base. The scoop below then cuts the thumb platform.
 #        low palm    palm        palm        shoulder    near top   top       top       top        thumb      thumb      thumb      foot      below
 BODY = {
-    2.0:  [(-31, 8), (-35, 25), (-32, 42), (-23.5, 56), (-11, 66), (2, 71.5), (13, 71), (22, 66), (27, 57), (28, 46), (32.5, 36), (41, 28), (41.5, 8)],
-    12.0: [(-31, 8), (-35.5, 25), (-32.5, 41), (-24, 55), (-11.5, 65), (1.5, 70.5), (12.5, 70), (21.5, 65.5), (27, 57), (28, 46), (32.5, 36), (41, 28), (41.5, 8)],
-    22.0: [(-29, 8), (-34, 24.5), (-31, 40), (-23, 52.5), (-11.5, 61.5), (0.5, 66), (11, 66), (20.5, 63.5), (26, 55.5), (27, 45), (31.5, 34.5), (39, 27.5), (39.5, 8)],
-    31.0: [(-24, 9), (-30, 24), (-27.5, 37), (-20.5, 47.5), (-10.5, 54.5), (0.5, 58.5), (9.5, 59.5), (18, 58), (23.5, 51), (25.5, 41), (28.5, 32.5), (33.8, 26.5), (33.5, 9)],
-    39.0: [(-16, 11), (-22.5, 23), (-20.5, 32.5), (-15, 40), (-7.5, 44.5), (1, 47.5), (8.5, 47.8), (15, 45.8), (19.5, 40.5), (22, 34.5), (24, 29.5), (26.3, 24.5), (24, 11)],
+    2.0:  [(-31.7, 7.8), (-35.7, 25), (-32.7, 42.2), (-24, 56.5), (-11.4, 66.6), (1.9, 72.2), (13.2, 71.7), (22.5, 66.5), (27.7, 57.2), (28.7, 46.2), (33.1, 36.4), (41.7, 28.2), (42.2, 8)],
+    12.0: [(-31.7, 7.8), (-36.2, 25), (-33.2, 41.3), (-24.5, 55.5), (-11.9, 65.6), (1.4, 71.2), (12.7, 70.7), (22, 66), (27.7, 57.2), (28.7, 46.2), (33.1, 36.4), (41.7, 28.2), (42.2, 8)],
+    22.0: [(-29.7, 7.8), (-34.7, 24.5), (-31.7, 40.3), (-23.5, 53), (-11.8, 62.1), (0.4, 66.7), (11.1, 66.7), (20.9, 64.1), (26.7, 55.7), (27.7, 45.2), (32.1, 34.9), (39.7, 27.7), (40.2, 8)],
+    31.0: [(-24.8, 8.7), (-30.9, 23.9), (-28.3, 37.3), (-21.1, 48.1), (-10.9, 55.3), (0.3, 59.4), (9.5, 60.4), (18.5, 58.8), (24.3, 51.4), (26.4, 41.2), (29.3, 32.9), (34.7, 26.7), (34.4, 9)],
+    39.0: [(-17, 10.5), (-23.6, 22.8), (-21.5, 32.9), (-15.7, 40.8), (-8, 45.5), (0.8, 48.6), (8.6, 48.9), (15.6, 46.7), (20.4, 41.1), (23, 34.9), (25, 29.9), (27.4, 24.5), (25.1, 10.8)],
 }
-BODY_TIP = (2.0, 51.0, 10.0)  # rearmost point; the dome closes here. Keep it well below the base cut (z ~ 21).
+BODY_TIP = (2.0, 52.0, 10.0)  # rearmost point; the dome closes here. Keep it well below the base cut (z ~ 21).
 
 # Overhang over the click buttons: ahead of LIP_START the body curls down toward the buttons,
-# ending about LIP_THICKNESS above the cavity at PALM_FRONT_Y.
+# ending LIP_THICKNESS above the mouse at PALM_FRONT_Y.
 LIP_START = 2.0
-PALM_FRONT_Y = -8.0
-LIP_THICKNESS = 3.0
+PALM_FRONT_Y = -19.0     # 10 mm past the seam
+LIP_THICKNESS = 4.0
 
 # --- Thumb platform: a scoop cut into the dome, running front to back --------------------------
 # Side profile of the platform (y, z), seen from the thumb side, following the clay: nearly level
@@ -41,10 +46,10 @@ PLATFORM = [(-20, 60.8), (6, 60.6), (14, 60.4), (20, 59.9), (24, 59.0), (28, 57.
 SCOOP_WALL = [(-20, 3, 14), (5, 3, 14), (14, 3, 14), (20, 6, 17), (27, 1, 17), (37, -12, 14), (60, -30, 12)]
 SCOOP_COVE = 8.0        # softness of the bend where the platform sweeps up into the wall
 SCOOP_ROUND = [(10, 3), (35, 7)]  # rounding radius of the scoop's outline: (y, radius), softer at the back
-THUMB_FRONT_Y = 5.8     # platform ends here, just behind the back button (its rear edge is y = 4.8)
+THUMB_FRONT_Y = BACK_BUTTON_END_Y + 1.0  # platform ends just behind the back button
 THUMB_CORNER = 2.0      # rounding around the platform's front end
 
 # --- Edges ------------------------------------------------------------------------------------
 EDGE_ROUND = 1.5        # rounding of the overhang's front edge
 RIDGE_OFFSET = 0.5      # jacket bottom edge sits this far above the base crease ring (ridge.py)
-ACTION_HOLE_RADIUS = 6.0  # access hole over the small action button under the overhang
+ACTION_HOLE_RADIUS = 6.0  # notch in the overhang around the small round button, open to the front

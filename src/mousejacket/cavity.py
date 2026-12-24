@@ -1,10 +1,7 @@
-"""The inside of the jacket: the Lift, offset by CLEARANCE and lifted further over every button.
+"""The inside of the jacket: the Lift, offset by CLEARANCE and lifted further over the click buttons.
 
-Writes data/fields.npz (mesh, normals, part labels) and data/sections.npz (constant-Y loops of
-the offset surface, which jacket.py lofts).
+Writes data/sections.npz: constant-Y loops of the offset surface, which jacket.py lofts.
 """
-
-import glob
 
 import numpy as np
 import trimesh
@@ -13,10 +10,7 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 from . import params as P
-from .paths import FIELDS, LIFT_ENVELOPE, REF, SECTIONS
-
-BUTTONS = {"left_click_button", "right_click_button", "scroll_wheel", "action_button",
-           "forward_button", "back_button"}
+from .paths import LIFT, SECTIONS
 
 
 def smooth_normals(V, N0, sigma):
@@ -30,16 +24,10 @@ def smooth_normals(V, N0, sigma):
     return out / np.linalg.norm(out, axis=1, keepdims=True)
 
 
-def part_labels(V):
-    names, pts, labs = [], [], []
-    for f in sorted(glob.glob(str(REF / "lift_*.stl"))):
-        n = f.split("lift_")[-1][:-4]
-        if n in ("all", "envelope"):
-            continue
-        p, _ = trimesh.sample.sample_surface(trimesh.load(f), 40000, seed=0)
-        names.append(n); pts.append(p); labs.append(np.full(len(p), len(names) - 1))
-    _, i = cKDTree(np.vstack(pts)).query(V)
-    return np.concatenate(labs)[i], names
+def past_seam(V):
+    """How far points lie in front of the click buttons' rear edge (negative: behind it)."""
+    z, y = np.array(P.CLICK_SEAM).T
+    return y[0] + (V[:, 2] - z[0]) * (y[1] - y[0]) / (z[1] - z[0]) - V[:, 1]
 
 
 def slice_loop(mesh, y):
@@ -69,17 +57,13 @@ def resample(poly, n):
 
 
 def main():
-    env = trimesh.load(LIFT_ENVELOPE)
+    env = trimesh.load(LIFT)
     V, F = env.vertices, env.faces
     N = smooth_normals(V, env.vertex_normals, P.NORMAL_SIGMA)
-    lab, names = part_labels(V)
-    is_button = np.isin(lab, [names.index(b) for b in BUTTONS])
-
-    d_btn = np.zeros(len(V))
-    d_btn[is_button], _ = cKDTree(V[~is_button]).query(V[is_button])
-    x = np.clip(d_btn / P.BUTTON_GAP_RAMP, 0, 1)
-    # a little gap right at the button edge too (button corners stand slightly proud of the envelope)
-    gap = np.where(is_button, P.BUTTON_EDGE_GAP + (P.BUTTON_GAP - P.BUTTON_EDGE_GAP) * x * x * (3 - 2 * x), 0.0)
+    # everything ahead of the click buttons' seam is hovered over; the gap opens gradually
+    ahead = past_seam(V)
+    x = np.clip(ahead / P.BUTTON_GAP_RAMP, 0, 1)
+    gap = np.where(ahead > 0, P.BUTTON_EDGE_GAP + (P.BUTTON_GAP - P.BUTTON_EDGE_GAP) * x * x * (3 - 2 * x), 0.0)
 
     m = trimesh.Trimesh(V + N * (P.CLEARANCE + gap)[:, None], F, process=False)
     ymax = m.vertices[:, 1].max()
@@ -91,7 +75,6 @@ def main():
             xz = resample(poly, P.SECTION_POINTS)
             inner.append(np.c_[xz[:, 0], np.full(len(xz), y), xz[:, 1]])
     np.savez(SECTIONS, inner=np.array(inner))
-    np.savez(FIELDS, V=V, N=N, lab=lab, names=np.array(names))
     print("cavity sections", np.array(inner).shape)
 
 
