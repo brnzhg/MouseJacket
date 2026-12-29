@@ -60,10 +60,10 @@ def main():
     env = trimesh.load(LIFT)
     V, F = env.vertices, env.faces
     N = smooth_normals(V, env.vertex_normals, P.NORMAL_SIGMA)
-    # everything ahead of the click buttons' seam is hovered over; the gap opens gradually
+    # everything ahead of the click buttons' seam is hovered over. The gap opens gradually, starting
+    # just behind the seam: a sudden step makes the loft overshoot toward the mouse
     ahead = past_seam(V)
-    x = np.clip(ahead / P.BUTTON_GAP_RAMP, 0, 1)
-    gap = np.where(ahead > 0, P.BUTTON_EDGE_GAP + (P.BUTTON_GAP - P.BUTTON_EDGE_GAP) * x * x * (3 - 2 * x), 0.0)
+    gap = np.interp(ahead, [-P.BUTTON_GAP_LEAD, 0, P.BUTTON_GAP_RAMP], [0, P.BUTTON_EDGE_GAP, P.BUTTON_GAP])
 
     m = trimesh.Trimesh(V + N * (P.CLEARANCE + gap)[:, None], F, process=False)
     ymax = m.vertices[:, 1].max()

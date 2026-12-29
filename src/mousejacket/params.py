@@ -1,10 +1,11 @@
 """Design parameters for the jacket (all mm, Lift frame: Z up, -Y front, +X thumb side)."""
 
 # --- Fit to the mouse (cavity.py) -------------------------------------------------------------
-CLEARANCE = 1.0         # gap to the mouse housing; the hand-made prototype that fits has 1.0
-BUTTON_GAP = 1.50       # extra gap where the jacket hovers over a button
-BUTTON_EDGE_GAP = 0.5   # extra gap already at the button's edge
+CLEARANCE = 0.5         # gap to the mouse housing; 1.0 fits, with less grip
+BUTTON_GAP = 2.0        # extra gap where the jacket hovers over a button
+BUTTON_EDGE_GAP = 1.0   # extra gap already at the button's edge
 BUTTON_GAP_RAMP = 5.0   # distance into a button over which the gap ramps in
+BUTTON_GAP_LEAD = 4.0   # the gap starts to open this far behind the button's edge
 NORMAL_SIGMA = 4.0      # smoothing of the surface normals used for offsetting
 SECTION_Y_MIN = -36.0   # cavity loft sampling
 SECTION_STEP = 2.0
@@ -23,9 +24,9 @@ BACK_BUTTON_END_Y = -0.3                    # rear edge of the back button
 BODY = {
     2.0:  [(-31.7, 7.8), (-35.7, 25), (-32.7, 42.2), (-24, 56.5), (-11.4, 66.6), (1.9, 72.2), (13.2, 71.7), (22.5, 66.5), (27.7, 57.2), (28.7, 46.2), (33.1, 36.4), (41.7, 28.2), (42.2, 8)],
     12.0: [(-31.7, 7.8), (-36.2, 25), (-33.2, 41.3), (-24.5, 55.5), (-11.9, 65.6), (1.4, 71.2), (12.7, 70.7), (22, 66), (27.7, 57.2), (28.7, 46.2), (33.1, 36.4), (41.7, 28.2), (42.2, 8)],
-    22.0: [(-29.7, 7.8), (-34.7, 24.5), (-31.7, 40.3), (-23.5, 53), (-11.8, 62.1), (0.4, 66.7), (11.1, 66.7), (20.9, 64.1), (26.7, 55.7), (27.7, 45.2), (32.1, 34.9), (39.7, 27.7), (40.2, 8)],
-    31.0: [(-24.8, 8.7), (-30.9, 23.9), (-28.3, 37.3), (-21.1, 48.1), (-10.9, 55.3), (0.3, 59.4), (9.5, 60.4), (18.5, 58.8), (24.3, 51.4), (26.4, 41.2), (29.3, 32.9), (34.7, 26.7), (34.4, 9)],
-    39.0: [(-17, 10.5), (-23.6, 22.8), (-21.5, 32.9), (-15.7, 40.8), (-8, 45.5), (0.8, 48.6), (8.6, 48.9), (15.6, 46.7), (20.4, 41.1), (23, 34.9), (25, 29.9), (27.4, 24.5), (25.1, 10.8)],
+    22.0: [(-29.7, 7.8), (-34.7, 24.5), (-31.7, 40.3), (-23.5, 53), (-11.8, 62.1), (0.4, 66.7), (11.1, 66.7), (20.9, 64.1), (26.7, 55.7), (27.7, 45.2), (32.1, 34.9), (40.4, 27.7), (41, 8)],
+    31.0: [(-24.8, 8.7), (-30.9, 23.9), (-28.3, 37.3), (-21.1, 48.1), (-10.9, 55.3), (0.3, 59.4), (9.5, 60.4), (18.5, 58.8), (24.3, 51.4), (26.4, 41.2), (29.6, 32.9), (37, 26.6), (37, 9)],
+    39.0: [(-17, 10.5), (-23.6, 22.8), (-21.5, 32.9), (-15.7, 40.8), (-8, 45.5), (0.8, 48.6), (8.6, 48.9), (15.6, 46.7), (20.4, 41.1), (23, 34.9), (26.3, 30), (32.8, 24.2), (32.5, 10.5)],
 }
 BODY_TIP = (2.0, 52.0, 10.0)  # rearmost point; the dome closes here. Keep it well below the base cut (z ~ 21).
 

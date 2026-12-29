@@ -74,12 +74,18 @@ The Lift has a crease ring where its lower base section flares out. The jacket *
 that ridge** (`RIDGE_OFFSET` above it, fitted in `ridge.py`). Going below it doesn't help the
 ergonomics.
 
+The hand doesn't touch the rim, so it can be as thick as it needs to be. Keep it at least 2.5 mm thick
+from the thumb platform round to the palm (the low points of `BODY`); it was once 0.6 mm there.
+
 ### Fit
 
 The inside follows the Lift closely: `CLEARANCE` off the housing, more over the click buttons.
-The clearance is 1 mm, the same as in the prototype that fits. The first full print was too small:
-it used a CAD model of the Lift that was up to 1.5 mm too slim and had the click buttons' rear edge
-8 mm too far back, so the overhang ended right where the buttons start. Measure the mouse only on
+A print with 1 mm of clearance fits and feels good. It's now 0.5 mm, to try for more grip on the
+mouse. If it changes, change `BUTTON_GAP` and `BUTTON_EDGE_GAP` the
+opposite way, so the overhang stays about 2.5 mm above the click buttons.
+
+The very first full print was too small: it used a CAD model of the Lift that was up to
+1.5 mm too slim and had the click buttons' rear edge 8 mm too far back, so the overhang ended right where the buttons start. Measure the mouse only on
 `reference/lift.stl`.
 
 `check` must end in PASS after any change: at least 60% of the intended gap everywhere, and a solid without
