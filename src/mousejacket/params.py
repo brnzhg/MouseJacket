@@ -37,10 +37,11 @@ PALM_FRONT_Y = -19.0     # 10 mm past the seam
 LIP_THICKNESS = 4.0
 
 # --- Thumb platform: a scoop cut into the dome, running front to back --------------------------
-# Side profile of the platform (y, z), seen from the thumb side, following the clay: nearly level
-# for ~20 mm behind the back button, then it rolls over and down into the palm.
-PLATFORM = [(-20, 60.8), (6, 60.6), (14, 60.4), (20, 59.9), (24, 59.0), (28, 57.4), (32, 54.8), (36, 50.6),
-            (40, 44.2), (44, 35), (48, 22), (56, -10)]
+# Side profile of the platform (y, z), seen from the thumb side: nearly level for ~20 mm behind the
+# back button, then it rolls over and down into the palm. The level part is 5 mm lower than in the
+# first prints; the lower end barely moves, so the roll is gentler.
+PLATFORM = [(-20, 55.8), (6, 55.6), (14, 55.4), (20, 54.9), (24, 54.0), (28, 52.5), (32, 50.2), (36, 46.8),
+            (40, 41.9), (44, 34.2), (48, 22), (56, -10)]
 # The scoop's palm-side wall: y, then its x at z = 70 and at z = 40. Upright beside the crest. It
 # steps toward the thumb at y ~ 20 so the shell closes over the back of the crest at full
 # thickness, then leans back so the base of the thumb rolls over into the palm.

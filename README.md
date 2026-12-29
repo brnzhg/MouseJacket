@@ -46,10 +46,11 @@ Change the shape by editing those numbers. Don't add fields, smoothing passes or
 The most important ergonomic feature. It's a flat ledge behind the back/forward buttons that
 the thumb sits **on**, so it must stay clearly defined.
 
-- **Seen from the thumb side, its top follows the clay's curve** (`PLATFORM`): nearly level
-  (Z ≈ 60) for about 20 mm behind the back button, then it rolls over and down into the palm, so
-  the base of the thumb rests low. It must not slope near the buttons. The roll starts a little
-  earlier than in the clay and sits 2–3 mm lower.
+- **Seen from the thumb side, its top follows the shape of the clay's curve** (`PLATFORM`): nearly
+  level for about 20 mm behind the back button, then it rolls over and down into the palm, so
+  the base of the thumb rests low. It must not slope near the buttons.
+- The level part is at Z ≈ 55, to try a lower thumb. The first prints had it at the clay's
+  height, Z ≈ 60, and felt good. The palm end stayed put, so the roll is now gentler.
 - Across the mouse it's level: at right angles to a vertical plane down the middle. The outer
   edge has only a small rounding at the front and a softer one at the back.
 - It sticks out about 13 mm from the mouse's side and reaches forward to just behind the back
@@ -80,8 +81,7 @@ from the thumb platform round to the palm (the low points of `BODY`); it was onc
 ### Fit
 
 The inside follows the Lift closely: `CLEARANCE` off the housing, more over the click buttons.
-A print with 1 mm of clearance fits and feels good. It's now 0.5 mm, to try for more grip on the
-mouse. If it changes, change `BUTTON_GAP` and `BUTTON_EDGE_GAP` the
+It's 0.5 mm, for grip on the mouse, and that print came out well; 1 mm also fits, more loosely. If it changes, change `BUTTON_GAP` and `BUTTON_EDGE_GAP` the
 opposite way, so the overhang stays about 2.5 mm above the click buttons.
 
 The very first full print was too small: it used a CAD model of the Lift that was up to
